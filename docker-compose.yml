@@ -1,0 +1,33 @@
+version: '3.9'
+
+services:
+  web:
+    image: nginx:latest              # официальный образ Nginx
+    ports:
+      - "8080:80"                    # проброс 8080->80 (по заданию)
+    volumes:
+      - ./html:/usr/share/nginx/html:ro
+    networks: [mynetwork]
+
+  redis:
+    image: redis:latest              # официальный образ Redis
+    networks: [mynetwork]
+
+  mysql:
+    image: mysql:8.0                 # MySQL 8.0
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpass  # для примера; в реале вынеси в .env
+      MYSQL_DATABASE: appdb
+      MYSQL_USER: appuser
+      MYSQL_PASSWORD: apppass
+    volumes:
+      - mysql_data:/var/lib/mysql    # том для данных БД (по заданию)
+    networks: [mynetwork]
+
+# именованный том для MySQL (переживает пересоздание контейнера)
+volumes:
+  mysql_data:
+
+# общая сеть для всех контейнеров (по заданию)
+networks:
+  mynetwork:
